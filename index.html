@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Scanner Pro</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
+
+body{background:#f4fff6;}
+
+.header{
+    background:#0bbf72;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.container{max-width:400px;margin:auto;padding:15px;}
+
+#reader{
+    width:100%;
+    border:2px solid #0bbf72;
+    border-radius:10px;
+    position:relative;
+    overflow:hidden;
+}
+
+.scan-line{
+    position:absolute;
+    width:100%;
+    height:3px;
+    background:#00ff88;
+    animation:scan 2s linear infinite;
+}
+@keyframes scan{
+    0%{top:0;}
+    100%{top:100%;}
+}
+
+.start-btn{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    background:#0bbf72;
+    color:white;
+    border:none;
+    border-radius:8px;
+}
+
+.result-box{
+    margin-top:20px;
+    background:white;
+    padding:15px;
+    border-radius:10px;
+}
+
+.detail{margin:5px 0;font-size:14px;}
+
+.actions{
+    display:none;
+    margin-top:15px;
+    justify-content:space-between;
+}
+
+.actions button{
+    flex:1;
+    margin:5px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    color:white;
+}
+
+.attendance{background:#0bbf72;}
+.report{background:#ff9800;}
+.call{background:#2196f3;}
+#result {
+    transition: 0.5s;
+}
+
+@keyframes pop{
+    from{transform:scale(0.5); opacity:0;}
+    to{transform:scale(1); opacity:1;}
+}
+#scanAgainBtn:hover{
+    transform:scale(1.05);
+    transition:0.3s;
+}
+
+
+
+/* Overlay */
+.popup-overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+/* Box */
+.popup-box{
+    background:#fff;
+    width:280px;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    animation:popupScale 0.3s ease;
+}
+
+/* Icon */
+.popup-icon{
+    font-size:50px;
+    color:#0bbf72;
+    margin-bottom:10px;
+}
+
+/* Title */
+.popup-title{
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:5px;
+}
+
+/* Text */
+.popup-text{
+    font-size:14px;
+    color:#555;
+    margin-bottom:15px;
+}
+
+/* Button */
+.popup-btn{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#ff9800;
+    margin-top: 8px;
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.popup-btn:hover{
+    background:#e68900;
+}
+
+/* Animation */
+@keyframes popupScale{
+    from{transform:scale(0.6); opacity:0;}
+    to{transform:scale(1); opacity:1;}
+}
+
+
+/* Report Box */
+.report-box {
+    background: #fff;
+    width: 300px;
+    padding: 20px;
+    border-radius: 15px;
+    position: relative;
+    animation: popupScale 0.3s ease;
+}
+
+/* Close Button */
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 20px;
+    cursor: pointer;
+    color: #999;
+}
+
+.close-btn:hover {
+    color: red;
+}
+
+/* Title */
+.report-box h3 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+/* Textarea */
+#reportText {
+    width: 100%;
+    height: 80px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    resize: none;
+    outline: none;
+}
+
+/* Send Button */
+.send-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #4CAF50;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.send-btn:hover {
+    background: #3da843;
+}
+
+.report-btn{
+    background:#ff9800;
+    color:#fff;
+    border:none;
+    padding:10px;
+    width:100%;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.report-btn:hover{
+    background:#e68900;
+}
+
+button i{
+    margin-right:6px;
+}
+
+/* Close icon style */
+.close-btn i{
+    font-size:18px;
+}
+
+/* Popup icon */
+.popup-icon i{
+    font-size:50px;
+    color:#0bbf72;
+}
+
+/* Button icons */
+.popup-btn i,
+.send-btn i,
+.report-btn i{
+    font-size:14px;
+}
+#attendanceStatus small {
+    font-size: 12px;
+    color: #888;
+}.actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+/* Reader box */
+/* Call item (2 numbers) */
+.call-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin: 5px 0;
+}
+
+.call-item button {
+    background: #2196f3;
+    border: none;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Single big button */
+.single-call {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.single-call button {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: #2196f3;
+    color: #fff;
+    border: none;
+    font-size: 25px;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}#reader {
+    box-shadow: 0 0 10px #00ff88 inset;
+}#reader {
+    position: relative;
+    overflow: hidden;
+}.call-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    margin: 6px 0;
+    border: 1px solid #ddd;
+    border-radius: 15px;
+    background: #F8F8F8;
+}
+
+.call-left {
+    display: flex;
+    flex-direction: column;
+}
+
+.call-label {
+    font-size: 12px;
+    color: #555;
+}
+
+.call-number {
+    font-size: 15px;
+    font-weight: bold;
+    color: #000;
+}
+
+.call-btn {
+    background: #2196f3;
+    border: none;
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    
+    display: flex;              /* 🔥 important */
+    align-items: center;        /* vertical center */
+    justify-content: center;    /* horizontal center */
+    
+    cursor: pointer;
+}
+
+.call-btn i {
+    font-size: 16px;
+    margin-left: 5px;
+}.call-btn:hover {
+    background: #1976d2;
+    transform: scale(1.1);
+}.popup-box span:hover {
+    color: red;
+    transform: scale(1.2);
+}.student-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    animation: pop 0.3s ease;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+    color: #0bbf72;
+}
+
+.card-header i {
+    font-size: 22px;
+}
+
+.card-header h2 {
+    font-size: 18px;
+}
+
+.card-body {
+    margin-top: 10px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 5px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+.row2{
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 5px;
+    font-size: 14px;
+}
+.row span, .row2 span{
+    color: #666;
+}
+
+.row b, .row2 b{
+    color: #000;
+}
+
+.highlight {
+    background: #f0fff6;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 5px;
+    border: none;
+}
+
+/* 🔥 Status Text */
+.status-text{
+    margin-top:8px;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+/* ❌ Error */
+.status-error{
+    color:#e53935;
+}
+
+/* ✅ Success */
+.status-success{
+    color:#2e7d32;
+}
+
+/* 🔥 Input Focus Effect */
+.popup-box input:focus{
+    border:1px solid #0bbf72;
+    box-shadow:0 0 5px rgba(11,191,114,0.4);
+    outline:none;
+}
+
+/* 🔥 Smooth popup animation */
+.popup-box{
+    animation: fadeInUp 0.4s ease;
+}
+
+@keyframes fadeInUp{
+    from{
+        transform: translateY(30px);
+        opacity:0;
+    }
+    to{
+        transform: translateY(0);
+        opacity:1;
+    }
+}
+/* 🔴 Red Logout Button */
+.logout-btn{
+    position:absolute;
+    right:15px;
+    top:12px;
+    background:#e53935;
+    color:#fff;
+    border:none;
+    padding:6px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    box-shadow:0 2px 8px rgba(0,0,0,0.2);
+    transition:0.3s;
+}
+
+.logout-btn:hover{
+    background:#c62828;
+}
+
+/* ✅ YES Button */
+.logout-confirm{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#e53935;
+    color:#fff;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.logout-confirm:hover{
+    background:#c62828;
+}
+
+/* ❌ NO Button */
+.logout-cancel{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#ddd;
+    color:#333;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.logout-cancel:hover{
+    background:#bbb;
+}/* 🔑 Professional Password Input */
+#loginPass {
+    width: 100%;
+    padding: 12px 14px;
+    margin-top: 12px;
+    
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    
+    background: #F0F0F0;
+    backdrop-filter: blur(8px);
+    margin: 20px 0px 10px 0px;
+    color: black;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    
+    outline: none;
+    transition: 0.3s;
+}
+
+/* Placeholder */
+#loginPass::placeholder {
+    color: rgba(0, 0, 0, 0.7);
+}
+
+/* Focus Effect */
+#loginPass:focus {
+    border: 1px solid black;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Typing Effect */
+#loginPass:focus::placeholder {
+    opacity: 0.5;
+}
+
+/* Error State */
+#loginPass.error {
+    border: 1px solid #ff5252;
+}
+
+/* Success State */
+#loginPass.success {
+    border: 1px solid #00e676;
+}.teacher-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.teacher-row input {
+    flex: 2;
+    padding: 8px 0px 8px 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+.teacher-row select {
+    flex: 1;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 8px 5px;
+    background: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<i class="fa fa-qrcode"></i> QR Scanner
+<button onclick="openLogoutPopup()" class="logout-btn">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+</button>
+</div>
+
+<div class="container">
+
+<div id="reader">
+</div>
+<button class="start-btn" onclick="startScan()">
+<i class="fa fa-play"></i> Start Scan
+</button>
+
+<div class="result-box">
+<div id="result">Scan QR to get details</div>
+
+<div class="actions" id="actions">
+<button class="attendance"><i class="fa fa-user-check"></i> Attendance</button>
+<button class="report" onclick="openReport()">
+    <i class="fa-solid fa-flag"></i> Report
+</button>
+<button class="call" onclick="callUser()"><i class="fa fa-phone"></i> Call</button>
+</div>
+<!-- Scan Again Button -->
+<button id="scanAgainBtn" class="start-btn" style="display:none; background:#222;">
+    <i class="fa fa-rotate"></i> Scan Again
+</button>
+
+<!-- Attendance Status -->
+<div id="attendanceStatus" 
+style="margin-top:10px; font-weight:bold; text-align:center; display:none;">
+    Today Attendance: NO
+</div>
+
+<!-- Popup -->
+<div id="popup" class="popup-overlay">
+    
+    <div class="popup-box">
+        
+        <div id="popupIcon" class="popup-icon"></div>
+        
+        <h3 id="popupTitle" class="popup-title"></h3>
+        
+        <p id="popupText" class="popup-text"></p>
+        
+    </div>
+    
+</div>
+
+</div>
+
+</div>
+<div id="reportPopup" class="popup-overlay">
+    
+    <div class="report-box">
+        
+        <!-- ❌ Close Button -->
+        <span class="close-btn" onclick="closeReport()">
+    <i class="fa-solid fa-xmark"></i>
+</span>
+        
+        <!-- Title -->
+    <h3>Send Report</h3>
+
+<!-- Teacher Row -->
+<div class="teacher-row">
+    <input type="text" id="teacherName" placeholder="Teacher Name">
+    
+    <select id="teacherType">
+        <option value="Sir">Sir</option>
+        <option value="Mam">Mam</option>
+    </select>
+</div>
+
+<!-- Report Text -->
+<textarea id="reportText" placeholder="Write your issue..."></textarea>
+        
+        <!-- Send Button -->
+        <button onclick="sendReport()" class="send-btn">
+    <i class="fa-solid fa-paper-plane"></i> Send Report
+</button>
+    </div>
+    
+</div>
+<div id="callPopup" class="popup-overlay">
+    
+    <div class="popup-box" style="position:relative;">
+        
+        <!-- ❌ Close Icon -->
+        <span onclick="closeCallPopup()" 
+        style="position:absolute; top:10px; right:12px; cursor:pointer; font-size:18px; color:#999;">
+            <i class="fa-solid fa-xmark"></i>
+        </span>
+
+        <h3 style="margin-bottom:10px;">
+            <i class="fa-solid fa-phone"></i> Call
+        </h3>
+        
+        <div id="callList"></div>
+        
+    </div>
+    
+</div>
+<div id="loginPopup" class="popup-overlay">
+    
+    <div class="popup-box">
+        
+        <h3>
+    <i class="fa-solid fa-shield-halved"></i> Secure Access
+</h3>
+        
+        <input type="password" id="loginPass" placeholder="Enter password">
+        
+        <!-- ✅ LIVE STATUS -->
+        <p id="loginStatus" class="status-text"></p>
+        
+        <button onclick="checkLogin()" class="popup-btn">
+            <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+        
+    </div>
+    
+</div>
+<div id="logoutPopup" class="popup-overlay" style="display:none;">
+    
+    <div class="popup-box">
+        
+        <div style="font-size:45px; color:#e53935; margin-bottom:10px;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        
+        <h3 style="margin-bottom:5px;">Confirm Logout</h3>
+        <p style="font-size:14px; color:#555; margin-bottom:15px;">
+            Are you sure you want to logout?
+        </p>
+        
+        <div style="display:flex; gap:10px;">
+            
+            <!-- YES -->
+            <button onclick="confirmLogout()" class="logout-confirm">
+                <i class="fa-solid fa-check"></i> Yes
+            </button>
+            
+            <!-- NO -->
+            <button onclick="closeLogoutPopup()" class="logout-cancel">
+                <i class="fa-solid fa-xmark"></i> No
+            </button>
+            
+        </div>
+        
+    </div>
+    
+</div>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+    
+    const firebaseConfig = {
+        apiKey: "AIzaSyBKU5YhyVsbXtk2RqvoydRQeXn9d07bzVM",
+        authDomain: "qr-scanner-265fd.firebaseapp.com",
+        projectId: "qr-scanner-265fd",
+        storageBucket: "qr-scanner-265fd.firebasestorage.app",
+        messagingSenderId: "128344651250",
+        appId: "1:128344651250:web:6a1a03806d701f26db276b"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    
+    window.db = db; // global use
+    window.setDoc = setDoc;
+    window.getDoc = getDoc;
+    window.doc = doc;
+    window.onSnapshot = onSnapshot;
+    window.collection = (path) => path;
+</script>
+<script>
+document.querySelector(".attendance").disabled = true;
+document.querySelector(".attendance").style.opacity = "0.5";
+let scanner;
+let phoneNumber = "";
+window.currentStudent = null;
+
+// 🔊 Sounds
+function playBeep() {
+    let audio = new Audio("Barcode_scanner_beep_sound__sound_effect_(256k).mp3");
+    audio.play().catch(() => {});
+}
+
+function playSuccess() {
+    let audio = new Audio("Ding_Sound_Effect(256k).mp3");
+    audio.play().catch(() => {});
+}
+
+// ✅ POPUP AUTO CLOSE
+function showPopup(type, message, time = "") {
+    
+    let popup = document.getElementById("popup");
+    let icon = document.getElementById("popupIcon");
+    let title = document.getElementById("popupTitle");
+    let text = document.getElementById("popupText");
+    
+    popup.style.display = "flex";
+    
+    // 🎯 TYPE BASED UI
+    if (type === "success") {
+    icon.innerHTML = `<i class="fa-solid fa-circle-check" style="color:green;"></i>`;
+    
+    // 🎯 CUSTOM TITLE
+    if (message.includes("Attendance")) {
+        title.innerText = "Attendance Successful";
+    }
+    else if (message.includes("Report")) {
+        title.innerText = "Report Submitted";
+    }
+    else {
+        title.innerText = "Success";
+    }
+}
+    else if (type === "error") {
+        icon.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color:red;"></i>`;
+        title.innerText = "Error";
+    }
+    else if (type === "warning") {
+        icon.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:orange;"></i>`;
+        title.innerText = "Warning";
+    }
+    
+    text.innerHTML = message + (time ? `<br><small>${time}</small>` : "");
+    
+    setTimeout(() => {
+        popup.style.display = "none";
+    }, 2000);
+}
+function startScan(){
+    window.currentStudent = null;
+    phoneNumber = "";
+
+    // 🔥 clean reader
+    document.getElementById("reader").innerHTML = "";
+
+    document.querySelector(".start-btn").style.display="none";
+
+    // 🔥 new scanner
+    scanner = new Html5Qrcode("reader");
+
+    scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScanSuccess
+    ).catch(()=>{
+        showPopup("error", "Camera error");
+    });
+}
+
+// 📦 PARSE QR
+function parseQR(text){
+    let data = {};
+    text.split("\n").forEach(line=>{
+        let parts = line.split(":");
+        if(parts.length >= 2){
+            data[parts[0].trim().toLowerCase()] = parts.slice(1).join(":").trim();
+        }
+    });
+    return data;
+}
+function vibrateNow() {
+    try {
+        if ("vibrate" in navigator) {
+            // 🔥 strong pattern
+            navigator.vibrate([500, 100, 500]);
+        } else {
+            console.log("Vibration not supported");
+        }
+    } catch (e) {
+        console.log("Vibration blocked");
+    }
+}
+// 🎯 SCAN SUCCESS
+function onScanSuccess(decodedText){
+    vibrateNow();
+    if(scanner){
+        scanner.stop().catch(()=>{});
+    }
+
+    let d = parseQR(decodedText);
+
+    window.currentStudent = d;
+    phoneNumber = d["mobile number"] || "";
+
+    playBeep();
+
+    document.getElementById("result").innerHTML = `
+<div class="student-card">
+
+    <div class="card-header">
+        <i class="fa-solid fa-user-graduate"></i>
+        <h2>Student Details</h2>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row"><span>Name</span><b>${d["name"]||"N/A"}</b></div>
+        <div class="row"><span>Std ID</span><b>${d["std id"]||"N/A"}</b></div>
+        <div class="row"><span>Class</span><b>${d["class"]||"N/A"}</b></div>
+        <div class="row"><span>Section</span><b>${d["sec"]||"N/A"}</b></div>
+        <div class="row"><span>Roll</span><b>${d["roll"]||"N/A"}</b></div>
+
+        <div class="row"><span>Father Name</span><b>${d["father name"] || "N/A"}</b></div>
+        <div class="row"><span>Mother Name</span><b>${d["mother name"] || "N/A"}</b></div>
+        <div class="row"><span>DOB</span><b>${d["date-of-birth"] || "N/A"}</b></div>
+        <div class="row"><span>Address</span><b>${d["address"] || "N/A"}</b></div>
+ <div class="row2">
+            <span>Mobile</span>
+            <b>${d["mobile number"]||"N/A"}</b></div>
+
+    </div>
+</div>
+`;
+
+    document.getElementById("actions").style.display="flex";
+    document.getElementById("scanAgainBtn").style.display="block";
+
+    checkAttendance(d);
+    updateAttendanceButton(d);
+}
+
+// ✅ MARK ATTENDANCE
+function markAttendance(d) {
+    showPopup("success", "Attendance Submitted");
+    let now = new Date();
+    
+    let record = {
+        class: d["class"],
+        sec: d["sec"],
+        roll: d["roll"],
+        date: now.toLocaleDateString(),
+        time: now.toLocaleString()
+    };
+    
+    // Student attendance save
+setDoc(doc(db, "attendance", d["std id"]), record);
+setDoc(doc(db, "system", "attendance_date"), { date: record.date });
+    
+    playSuccess();
+    
+    // 📱 WhatsApp message তৈরি
+    let raw = d["mobile number"] || "";
+    let num = raw.split(/,|\//)[0]?.trim();
+    
+    if (num) {
+        let waMsg = `✅ *Attendance Update*\n\n👨‍🎓 Student: ${d["name"]}\n🏫 স্কুলে এসেছে \n\n📅 Date: ${record.time}\n\nধন্যবাদ 🙏`;
+        
+        let url = "https://wa.me/" + num + "?text=" + encodeURIComponent(waMsg);
+        
+        // ⏳ 3 sec পরে WhatsApp open
+        setTimeout(() => {
+            window.open(url, "_blank");
+        }, 2000);
+    }
+    
+    checkAttendance(d);
+    updateAttendanceButton(d);
+}
+
+// 🔁 SCAN AGAIN
+document.getElementById("scanAgainBtn").onclick = function() {
+    document.getElementById("result").innerHTML = "Scan QR to get details";
+    document.getElementById("actions").style.display = "none";
+    document.getElementById("attendanceStatus").style.display = "none";
+    this.style.display = "none";
+    
+    window.currentStudent = null;
+    
+    // 🔥 SAFE RESET (NO STOP)
+    try {
+        if (scanner) {
+            scanner.clear(); // only clear
+            scanner = null;
+        }
+    } catch (e) {}
+    
+    startScan(); // restart fresh
+};
+
+// ✅ ATTENDANCE BUTTON
+document.querySelector(".attendance").onclick = function(){
+
+    if (!window.currentStudent) {
+        showPopup("warning", "Scan QR first");
+        return;
+    }
+
+    markAttendance(window.currentStudent);
+};
+
+// 📊 CHECK STATUS
+function checkAttendance(d) {
+    
+    let el = document.getElementById("attendanceStatus");
+    el.style.display = "block";
+    
+    let key = d["std id"];
+    let today = new Date().toLocaleDateString();
+    
+    // 🔥 Attendance get
+    getDoc(doc(db, "attendance", key)).then((snapshot) => {
+        
+        let att = snapshot.exists() ? snapshot.data() : null;
+        
+        // 🔥 Report get
+        getDoc(doc(db, "reports", key)).then((snap2) => {
+            
+            let rep = snap2.exists() ? snap2.data() : null;
+            
+            el.innerHTML = `
+            Today Attendance:
+            ${att && att.date===today ? 
+            `<span style="color:green;"><i class="fa-solid fa-circle-check"></i> YES</span><br><small>${att.time}</small><br>` :
+            `<span style="color:red;"><i class="fa-solid fa-circle-xmark"></i> NO</span>`}
+            
+            <br>Last Reported:
+            ${rep && rep.date===today ?
+`<span style="color:green;">
+    <i class="fa-solid fa-circle-check"></i> YES
+</span>
+<br><small>${rep.time}</small>
+<br><small><b>Teacher:</b> ${rep.teacher || "N/A"}</small>
+<br><small style="color:#444;">${rep.message}</small>`
+            :
+            `<span style="color:red;">
+                <i class="fa-solid fa-circle-xmark"></i> NO
+            </span>`}
+            `;
+        });
+        
+    });
+}
+
+// 📞 CALL
+function callUser() {
+    
+    if (!window.currentStudent) {
+        showPopup("warning", "Scan first");
+        return;
+    }
+    
+    let raw = window.currentStudent["mobile number"] || "";
+    
+    // ✅ split numbers
+    let nums = raw.split(/,|\//).map(n => n.trim()).filter(n => n);
+    
+    // ✅ 👉 HERE ADD THIS PART
+    if (nums.length === 0) {
+        document.getElementById("callList").innerHTML = `
+            <p style="text-align:center; color:red;">
+                No number available
+            </p>`;
+        document.getElementById("callPopup").style.display = "flex";
+        return;
+    }
+    
+    let html = "";
+    
+    nums.forEach((num, index) => {
+        html += `
+        <div class="call-row">
+            
+            <div class="call-left">
+                <span class="call-label">Number ${index + 1}</span>
+                <span class="call-number">${num}</span>
+            </div>
+            
+            <button class="call-btn" onclick="makeCall('${num}')">
+                <i class="fa-solid fa-phone"></i>
+            </button>
+            
+        </div>
+        `;
+    });
+    
+    document.getElementById("callList").innerHTML = html;
+    document.getElementById("callPopup").style.display = "flex";
+}
+function closeCallPopup() {
+    document.getElementById("callPopup").style.display = "none";
+}
+function makeCall(num){
+    window.location.href = "tel:" + num;
+}
+
+// 📩 REPORT
+function openReport(){
+    if (!window.currentStudent){
+        showPopup("warning", "Scan QR first");
+        return;
+    }
+    document.getElementById("reportPopup").style.display="flex";
+}
+
+function closeReport(){
+    document.getElementById("reportPopup").style.display="none";
+}
+
+function sendReport() {
+    let text = document.getElementById("reportText").value.trim();
+let teacher = document.getElementById("teacherName").value.trim();
+let type = document.getElementById("teacherType").value;
+if (!teacher) {
+    showPopup("warning", "Enter teacher name");
+    return;
+}
+if (!text) {
+    showPopup("warning", "Write something");
+    return;
+}
+
+showPopup("success", "Report Successful");
+    
+    let now = new Date();
+    
+    let data = {
+        teacher: teacher + " (" + type + ")",
+        message: text,
+        date: now.toLocaleDateString(),
+        time: now.toLocaleString()
+    };
+    
+    let key = window.currentStudent["std id"];
+setDoc(doc(db, "reports", key), data);
+    
+    document.getElementById("reportText").value = "";
+    document.getElementById("teacherName").value = "";
+    closeReport();
+    
+    playSuccess();
+    
+    // 📱 WhatsApp
+    let raw = window.currentStudent["mobile number"] || "";
+    let num = raw.split(/,|\//)[0]?.trim();
+    
+    if (num) {
+        let waMsg = `⚠️ *Report Notice*\n\n👨‍🎓 Student: ${window.currentStudent["name"]}\n\n📝 Report: ${text}\n\n📅 Date: ${data.time}\n\nদয়া করে ব্যবস্থা নিন 🙏`;
+        
+        let url = "https://wa.me/" + num + "?text=" + encodeURIComponent(waMsg);
+        
+        // ⏳ Delay after popup
+        setTimeout(() => {
+            window.open(url, "_blank");
+        }, 2000);
+    }
+    
+    checkAttendance(window.currentStudent);
+}
+
+// 🔘 BUTTON ENABLE/DISABLE (Replace this function in your code)
+function updateAttendanceButton(d) {
+    
+    let btn = document.querySelector(".attendance");
+    let today = new Date().toLocaleDateString();
+    
+    // 🔥 instant disable (loading state)
+    btn.disabled = true;
+    btn.style.opacity = "0.3";
+    
+    getDoc(doc(db, "attendance", d["std id"])).then((snap) => {
+        
+        // --- EIKHANE OPTIMIZED LOGIC TA BOSHBEE ---
+        if (snap.exists()) {
+            let data = snap.data();
+            // Jodi ajker date-e attendance thake, tobe button disable hobe
+            if (data && data.date === today) {
+                btn.disabled = true;
+                btn.style.opacity = "0.3"; 
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = "1";
+            }
+        } else {
+            // Jodi database-e kono record-i na thake (notun student)
+            btn.disabled = false;
+            btn.style.opacity = "1";
+        }
+        // -----------------------------------------
+
+    }).catch(() => {
+        // ❌ error hole safe fallback
+        btn.disabled = false;
+        btn.style.opacity = "1";
+    });
+}
+
+
+// 🔄 RESET DAILY
+function resetAttendanceIfNewDay() {
+    
+    let today = new Date().toLocaleDateString();
+    
+    getDoc(doc(db, "system", "attendance_date")).then((snap) => {
+        
+        let last = snap.exists() ? snap.data().date : null;
+        
+        if (last !== today) {
+            setDoc(doc(db, "system", "attendance_date"), { date: today });
+        }
+    });
+}
+// 🔐 CHECK LOGIN ON LOAD
+window.onload = function() {
+    
+    let login = localStorage.getItem("login");
+    
+    if (login === "yes") {
+        document.getElementById("loginPopup").style.display = "none";
+    } else {
+        document.getElementById("loginPopup").style.display = "flex";
+    }
+};
+
+// 🔑 PASSWORD CHECK
+function checkLogin() {
+    
+    let pass = document.getElementById("loginPass").value.trim();
+    let status = document.getElementById("loginStatus");
+    let input = document.getElementById("loginPass");
+
+    // ❌ empty
+    if (!pass) {
+        status.className = "status-text status-error";
+        status.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Please enter password`;
+        // wrong
+input.classList.add("error");
+input.classList.remove("success");
+        return;
+    }
+    
+    // ❌ wrong
+    if (pass !== "brata@1234") {
+        status.className = "status-text status-error";
+        status.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Wrong password`;
+        // wrong
+input.classList.add("error");
+input.classList.remove("success");
+        return;
+    }
+    
+    // ✅ correct
+    status.className = "status-text status-success";
+    status.innerHTML = `<i class="fa-solid fa-circle-check"></i> Login successful`;
+    
+// correct
+input.classList.add("success");
+input.classList.remove("error");
+    
+    // delay for UX
+    setTimeout(() => {
+        localStorage.setItem("login", "yes");
+        document.getElementById("loginPopup").style.display = "none";
+        document.getElementById("loginPass").value = "";
+        document.getElementById("loginStatus").innerHTML = "";
+    }, 800);
+}
+document.getElementById("loginPass").addEventListener("input", function() {
+    
+    let pass = this.value.trim();
+    let status = document.getElementById("loginStatus");
+    
+    if (!pass) {
+        status.innerHTML = "";
+        return;
+    }
+    
+    if (pass === "brata@1234") {
+        status.className = "status-text status-success";
+        status.innerHTML = `<i class="fa-solid fa-circle-check"></i> Password correct`;
+        // correct
+input.classList.add("success");
+input.classList.remove("error");
+    
+    } else {
+        status.className = "status-text status-error";
+        status.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Password not matched`;
+        // wrong
+input.classList.add("error");
+input.classList.remove("success");
+    }
+    
+});
+
+// 🚪 LOGOUT
+function logout() {
+    
+    localStorage.removeItem("login");
+    
+    // show popup again
+    document.getElementById("loginPopup").style.display = "flex";
+}
+// 🔓 OPEN POPUP
+function openLogoutPopup() {
+    document.getElementById("logoutPopup").style.display = "flex";
+}
+
+// ❌ CLOSE POPUP
+function closeLogoutPopup() {
+    document.getElementById("logoutPopup").style.display = "none";
+}
+
+// ✅ CONFIRM LOGOUT
+function confirmLogout() {
+    
+    localStorage.removeItem("login");
+    
+    // close logout popup
+    closeLogoutPopup();
+    
+    // show login popup
+    document.getElementById("loginPopup").style.display = "flex";
+}
+// 🔑 ENTER PRESS LOGIN
+window.addEventListener("load", function() {
+    
+    document.getElementById("loginPass").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            checkLogin();
+        }
+    });
+    
+});
+window.addEventListener("load", function() {
+    resetAttendanceIfNewDay();
+});
+</script>
+
+</body>
+</html>
