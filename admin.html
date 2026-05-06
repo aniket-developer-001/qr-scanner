@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+
+<script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js"></script>
+
+<style>
+body{
+    font-family:sans-serif;
+    background:#f5f5f5;
+    padding:15px;
+}
+.container{
+    max-width:400px;
+    margin:auto;
+}
+.card{
+    background:#fff;
+    padding:15px;
+    border-radius:12px;
+    margin-top:10px;
+}
+select, textarea{
+    width:92%;
+    padding:10px;
+    margin-top:10px;
+    border-radius:8px;
+}
+button{
+    margin-top:10px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}/* Popup colors */
+.success-icon {
+    color: #00c853;
+}
+
+.error-icon {
+    color: #e53935;
+}
+.delete{background:#e53935;color:#fff;}
+.edit{background:#ff9800;color:#fff;}
+.save{background:#4CAF50;color:#fff;}
+
+
+/* Overlay */
+.popup-overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.3);
+    backdrop-filter: blur(6px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+/* Popup Box */
+.popup-box{
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    width:280px;
+    text-align:center;
+    animation:pop 0.3s ease;
+}
+
+@keyframes pop{
+    from{transform:scale(0.8);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+/* Buttons */
+.popup-btn{
+    margin-top:10px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    width:100%;
+}
+
+.confirm-btn{
+    background:#e53935;
+    color:#fff;
+}
+
+.cancel-btn{
+    background:#ddd;
+}
+
+.success-icon{color:#00c853;}
+.error-icon{color:#e53935;}
+
+.card{
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-2px);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Admin Panel</h2>
+
+<select id="studentSelect">
+    <option value="">Select Student</option>
+</select>
+
+<div id="attendanceBox" class="card"></div>
+<div id="reportBox" class="card"></div>
+
+</div>
+<div id="customPopup" class="popup-overlay" style="display:none;">
+
+    <div class="popup-box">
+
+        <div id="popupIcon" style="font-size:40px; margin-bottom:10px;"></div>
+
+        <h3 id="popupTitle"></h3>
+        <p id="popupMessage" style="font-size:14px; color:#555;"></p>
+
+        <button onclick="closePopup()" class="popup-btn">
+            <i class="fa-solid fa-check"></i> OK
+        </button>
+
+    </div>
+
+</div>
+<!-- 🔥 CONFIRM POPUP -->
+<div id="confirmPopup" class="popup-overlay" style="display:none;">
+    
+    <div class="popup-box">
+        
+        <div style="font-size:35px; color:#e53935;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        
+        <h3 id="confirmTitle">Confirm</h3>
+        <p id="confirmMessage"></p>
+        
+        <button id="confirmYes" class="popup-btn confirm-btn">
+            Yes
+        </button>
+        
+        <button onclick="closeConfirm()" class="popup-btn cancel-btn">
+            No
+        </button>
+        
+    </div>
+    
+</div>
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBKU5...",
+    authDomain: "qr-scanner-265fd.firebaseapp.com",
+    projectId: "qr-scanner-265fd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let currentId = "";
+
+// 🔥 LOAD ALL STUDENTS
+async function loadStudents() {
+    let snap = await getDocs(collection(db, "attendance"));
+    let select = document.getElementById("studentSelect");
+
+    snap.forEach(docu => {
+        let opt = document.createElement("option");
+        opt.value = docu.id;
+        opt.innerText = docu.id;
+        select.appendChild(opt);
+    });
+}
+
+loadStudents();
+
+// 🔄 ON SELECT
+document.getElementById("studentSelect").addEventListener("change", async function(){
+    
+    currentId = this.value;
+    if(!currentId) return;
+
+    loadAttendance();
+    loadReport();
+});
+
+// 📊 ATTENDANCE
+async function loadAttendance(){
+
+    let box = document.getElementById("attendanceBox");
+
+    let snap = await getDoc(doc(db,"attendance",currentId));
+
+    if(!snap.exists()){
+        box.innerHTML = "No Attendance";
+        return;
+    }
+
+    let d = snap.data();
+
+    box.innerHTML = `
+<h3>Attendance</h3>
+
+<div style="
+    padding:12px;
+    border-radius:10px;
+    background:#e8f5e9;
+">
+    <p><b>Date:</b> ${d.date}</p>
+    <p><b>Time:</b> ${d.time}</p>
+</div>
+
+<button class="delete" onclick="deleteAttendance()">
+    <i class="fa-solid fa-trash"></i> Remove Attendance
+</button>
+`;
+}
+
+// ❌ DELETE ATTENDANCE
+window.deleteAttendance = function() {
+    
+    showConfirm("Delete Attendance", "Are you sure?", async () => {
+        
+        await deleteDoc(doc(db, "attendance", currentId));
+        
+        showPopup("success", "Deleted", "Attendance removed");
+        
+        loadAttendance();
+        
+    });
+    
+}
+
+// 📩 REPORT
+async function loadReport(){
+
+    let box = document.getElementById("reportBox");
+
+    let snap = await getDoc(doc(db,"reports",currentId));
+
+    if(!snap.exists()){
+        box.innerHTML = "No Report";
+        return;
+    }
+
+    let d = snap.data();
+
+    box.innerHTML = `
+<h3>Report</h3>
+
+<div style="
+    padding:12px;
+    border-radius:10px;
+    background:#f9f9f9;
+    margin-bottom:10px;
+">
+    <p><b><i class="fa-solid fa-user"></i> ${d.teacher || "N/A"}</b></p>
+    <p style="font-size:14px;">${d.message}</p>
+</div>
+
+<textarea id="editText">${d.message}</textarea>
+
+<button class="edit" onclick="updateReport()">
+    <i class="fa-solid fa-pen"></i> Update
+</button>
+
+<button class="delete" onclick="deleteReport()">
+    <i class="fa-solid fa-trash"></i> Delete
+</button>
+`;
+}
+
+// ✏️ UPDATE REPORT
+window.updateReport = async function(){
+
+    let newText = document.getElementById("editText").value;
+
+    await updateDoc(doc(db,"reports",currentId),{
+        message:newText
+    });
+
+    showPopup("success", "Data Updated", "Data will be Updated.");
+
+    loadReport();
+}
+
+// 🗑️ DELETE REPORT
+window.deleteReport = function() {
+    
+    showConfirm("Delete Report", "Are you sure?", async () => {
+        
+        await deleteDoc(doc(db, "reports", currentId));
+        
+        showPopup("success", "Deleted", "Report removed");
+        
+        loadReport();
+        
+    });
+    
+}
+// 🔥 SHOW POPUP
+function showPopup(type, title, message){
+
+    let icon = document.getElementById("popupIcon");
+
+    if(type === "success"){
+        icon.innerHTML = `<i class="fa-solid fa-circle-check success-icon"></i>`;
+    }else{
+        icon.innerHTML = `<i class="fa-solid fa-circle-xmark error-icon"></i>`;
+    }
+
+    document.getElementById("popupTitle").innerText = title;
+    document.getElementById("popupMessage").innerText = message;
+
+    document.getElementById("customPopup").style.display = "flex";
+}
+// ❌ CLOSE POPUP FIX
+window.closePopup = function() {
+    document.getElementById("customPopup").style.display = "none";
+}
+
+// ❌ CLOSE CONFIRM FIX
+window.closeConfirm = function() {
+    document.getElementById("confirmPopup").style.display = "none";
+}
+// 🔥 CONFIRM SYSTEM
+let confirmCallback = null;
+
+function showConfirm(title, message, callback) {
+    
+    document.getElementById("confirmTitle").innerText = title;
+    document.getElementById("confirmMessage").innerText = message;
+    
+    confirmCallback = callback;
+    
+    document.getElementById("confirmPopup").style.display = "flex";
+}
+
+function closeConfirm() {
+    document.getElementById("confirmPopup").style.display = "none";
+}
+
+// YES click
+document.getElementById("confirmYes").onclick = function() {
+    if (confirmCallback) confirmCallback();
+    closeConfirm();
+}
+</script>
+
+</body>
+</html>
