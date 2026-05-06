@@ -591,6 +591,11 @@ button i{
 
 <div id="reader">
 </div>
+    <input type="file" id="qrFile" accept="image/*" style="display:none" />
+
+<button class="start-btn" style="bottom:70px; background:#222;" onclick="openFile()">
+    <i class="fa fa-image"></i> Scan from Image
+</button>
 <button class="start-btn" onclick="startScan()">
 <i class="fa fa-play"></i> Start Scan
 </button>
@@ -819,7 +824,7 @@ function showPopup(type, message, time = "") {
 function startScan(){
     window.currentStudent = null;
     phoneNumber = "";
-
+document.querySelector(".start-btn").style.display="none";
     // 🔥 clean reader
     document.getElementById("reader").innerHTML = "";
 
@@ -1313,6 +1318,31 @@ window.addEventListener("load", function() {
 window.addEventListener("load", function() {
     resetAttendanceIfNewDay();
 });
+    function openFile(){
+    document.getElementById("qrFile").click();
+}
+
+document.getElementById("qrFile").addEventListener("change", function(e){
+    
+    let file = e.target.files[0];
+    if(!file) return;
+
+    // 🔥 stop camera if running
+    if(scanner){
+        scanner.stop().catch(()=>{});
+    }
+
+    const html5Qr = new Html5Qrcode("reader");
+
+    html5Qr.scanFile(file, true)
+    .then(decodedText => {
+        onScanSuccess(decodedText); // same function use
+    })
+    .catch(err => {
+        showPopup("error", "QR not detected");
+    });
+});
+    
 </script>
 
 </body>
